@@ -321,7 +321,7 @@
     ;; Check if consensus is reached and finalize if needed
     (if (>= (+ (get validator-count consensus-data) u1) u3) ;; Require at least 3 validators
       (try! (finalize-quality-assessment job-id))
-      (ok true)
+      true
     )
     
     (var-set total-validations (+ (var-get total-validations) u1))
@@ -365,8 +365,6 @@
     ;; Update provider reputation
     (let 
       (
-        (new-score-history (unwrap! (as-max-len? (append (get score-history provider-data) average-score) u20)
-                                   average-score))
         (new-total-jobs (+ (get total-jobs provider-data) u1))
         (weighted-score (/ (+ (* (get current-score provider-data) (get total-jobs provider-data)) average-score)
                           new-total-jobs))
@@ -376,7 +374,7 @@
         {
           current-score: weighted-score,
           total-jobs: new-total-jobs,
-          score-history: new-score-history,
+          score-history: (get score-history provider-data),
           last-updated: block-height,
           reputation-trend: (- (to-int weighted-score) (to-int (get current-score provider-data)))
         }
